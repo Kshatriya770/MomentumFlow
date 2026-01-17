@@ -6,14 +6,13 @@ import { Habit, HabitLog } from "@/lib/types";
 import { HabitItem } from "@/components/habits/habit-item";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "../ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
 import { Trash } from "lucide-react";
 import { Button } from "../ui/button";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Progress } from "../ui/progress";
 
 type LucideIconName = keyof typeof LucideIcons;
 
@@ -69,7 +68,6 @@ export function HabitList() {
             {habits.map((habit) => {
                 const log = habitLogs?.find((l) => l.habitId === habit.id);
                 const Icon = LucideIcons[habit.icon as LucideIconName] || LucideIcons.Smile;
-                const progress = log ? (log.progress / habit.goal) * 100 : 0;
                 const isCompleted = log ? log.progress >= habit.goal : false;
                 return (
                     <Card 
@@ -93,9 +91,6 @@ export function HabitList() {
                         <CardContent>
                              <HabitItem habit={habit} log={log} />
                         </CardContent>
-                        <CardFooter>
-                            <Progress value={progress} className="h-2" />
-                        </CardFooter>
                     </Card>
                 )
             })}
