@@ -11,6 +11,10 @@ import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
 import { Trash } from "lucide-react";
 import { Button } from "../ui/button";
+import * as LucideIcons from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type LucideIconName = keyof typeof LucideIcons;
 
 export function HabitList() {
     const { user } = useUser();
@@ -38,10 +42,10 @@ export function HabitList() {
 
     if (habitsLoading || logsLoading) {
         return (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <Skeleton className="h-48 w-full" />
-                <Skeleton className="h-48 w-full" />
-                <Skeleton className="h-48 w-full" />
+            <div className="space-y-4">
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
             </div>
         )
     }
@@ -60,25 +64,31 @@ export function HabitList() {
     }
 
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-4">
             {habits.map((habit) => {
                 const log = habitLogs?.find((l) => l.habitId === habit.id);
+                const Icon = LucideIcons[habit.icon as LucideIconName] || LucideIcons.Smile;
+                const isCompleted = log ? log.progress >= habit.goal : false;
                 return (
-                    <Card key={habit.id} className="flex flex-col">
+                    <Card 
+                        key={habit.id} 
+                        className={cn("transition-colors", isCompleted ? "bg-green-100 dark:bg-green-900/30" : "bg-card")}
+                    >
                         <CardHeader>
                             <div className="flex justify-between items-start">
-                                <div className="space-y-1">
-                                    <CardTitle className="flex items-center gap-2">
-                                        <span>{habit.name}</span>
-                                    </CardTitle>
-                                    <CardDescription>{habit.description || 'No description'}</CardDescription>
+                                <div className="flex items-center gap-4">
+                                    <Icon className="size-8 text-primary shrink-0" />
+                                    <div className="space-y-1">
+                                        <CardTitle>{habit.name}</CardTitle>
+                                        <CardDescription>{habit.description || 'Practice daily'}</CardDescription>
+                                    </div>
                                 </div>
                                 <Button variant="ghost" size="icon" onClick={() => handleDelete(habit.id)}>
                                     <Trash className="size-4 text-destructive" />
                                 </Button>
                             </div>
                         </CardHeader>
-                        <CardContent className="flex-grow flex flex-col justify-end">
+                        <CardContent>
                              <HabitItem habit={habit} log={log} />
                         </CardContent>
                     </Card>

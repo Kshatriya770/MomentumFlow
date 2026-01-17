@@ -103,7 +103,7 @@ export default function MainLayout({
                 href={item.href}
                 className={cn(
                     "transition-colors hover:text-foreground",
-                    pathname === item.href ? "text-foreground" : "text-muted-foreground"
+                    pathname === item.href ? "text-foreground font-semibold" : "text-muted-foreground"
                 )}
              >
               {item.label}
@@ -137,7 +137,7 @@ export default function MainLayout({
                     href={item.href}
                     className={cn(
                         "hover:text-foreground",
-                        pathname === item.href ? "text-foreground" : "text-muted-foreground"
+                        pathname === item.href ? "text-foreground font-semibold" : "text-muted-foreground"
                     )}
                 >
                     {item.label}
