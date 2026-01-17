@@ -98,18 +98,21 @@ export default function MainLayout({
             <Logo className="size-6 text-primary" />
             <span className="font-bold text-lg">MomentumFlow</span>
           </Link>
-          {navItems.map(item => (
+          {navItems.map(item => {
+             const Icon = item.icon;
+             return (
              <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                    "transition-colors hover:text-foreground",
+                    "flex items-center gap-2 transition-colors hover:text-foreground",
                     pathname === item.href ? "text-foreground font-semibold" : "text-muted-foreground"
                 )}
              >
+              <Icon className="h-5 w-5" />
               {item.label}
             </Link>
-          ))}
+          )})}
         </nav>
         
         <Sheet>
@@ -132,18 +135,21 @@ export default function MainLayout({
                 <Logo className="size-6 text-primary" />
                 <span className="font-bold text-lg">MomentumFlow</span>
               </Link>
-              {navItems.map(item => (
+              {navItems.map(item => {
+                const Icon = item.icon;
+                return (
                 <Link
                     key={item.href}
                     href={item.href}
                     className={cn(
-                        "hover:text-foreground",
+                        "flex items-center gap-4 hover:text-foreground",
                         pathname === item.href ? "text-foreground font-semibold" : "text-muted-foreground"
                     )}
                 >
+                    <Icon className="h-6 w-6" />
                     {item.label}
                 </Link>
-              ))}
+              )})}
             </nav>
           </SheetContent>
         </Sheet>
