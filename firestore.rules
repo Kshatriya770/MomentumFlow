@@ -154,6 +154,21 @@ service cloud.firestore {
         allow update: if isExistingOwner(userId) && isOwnerIdImmutable();
         allow delete: if isExistingOwner(userId);
       }
+
+      /**
+       * @description Controls access to a user's to-do items.
+       * @path /users/{userId}/todos/{todoId}
+       * @allow (create, list, get) An authenticated user can manage their own to-do items.
+       * @deny User 'A' trying to access to-do items for User 'B'.
+       * @principle Restricts access to a user's own private data tree using path-based ownership.
+       */
+      match /todos/{todoId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidOwnerIdForCreate(userId);
+        allow update: if isExistingOwner(userId) && isOwnerIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
     }
   }
 }

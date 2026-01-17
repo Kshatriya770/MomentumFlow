@@ -6,30 +6,27 @@ import {
   LayoutDashboard,
   ListTodo,
   LogOut,
-  PanelLeft
+  Menu,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import {
-  Sidebar,
-  SidebarProvider,
-  SidebarTrigger,
-  SidebarContent,
-  SidebarHeader,
-  SidebarFooter,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarInset
-} from "@/components/ui/sidebar"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Logo } from "@/components/icons"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { useAuth, useUser, useFirestore, useMemoFirebase } from "@/firebase"
+import { useAuth, useUser, useFirestore } from "@/firebase"
 import { useEffect } from "react"
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"
 import { signOut } from "firebase/auth"
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -74,6 +71,10 @@ export default function MainLayout({
     router.push('/login');
   };
 
+  const getInitials = (email: string | null | undefined) => {
+    return email ? email.substring(0, 2).toUpperCase() : 'U';
+  }
+
   if (isUserLoading || !user) {
     return (
        <div className="flex h-screen w-screen items-center justify-center">
@@ -86,53 +87,92 @@ export default function MainLayout({
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarContent>
-          <SidebarHeader>
-            <div className="flex items-center gap-2">
-              <Logo className="size-7 text-primary" />
-              <span className="font-headline text-lg font-semibold">MomentumFlow</span>
-            </div>
-          </SidebarHeader>
-          <SidebarMenu>
-            {navItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <Link href={item.href}>
-                  <SidebarMenuButton
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-          <SidebarFooter>
-            <div className="flex flex-col gap-2 w-full">
-              <ThemeToggle />
-               <Button variant="outline" size="icon" onClick={handleLogout} className="w-full">
-                <LogOut/>
-                 <span className="sr-only">Log out</span>
-               </Button>
-            </div>
-          </SidebarFooter>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6 md:hidden">
-          <SidebarTrigger>
-            <PanelLeft />
-          </SidebarTrigger>
-          <div className="flex items-center gap-2 font-headline font-semibold">
+    <div className="flex min-h-screen w-full flex-col">
+      <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-50">
+        <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2 text-lg font-semibold md:text-base"
+          >
             <Logo className="size-6 text-primary" />
-            <span>MomentumFlow</span>
-          </div>
-        </header>
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
-      </SidebarInset>
-    </SidebarProvider>
+            <span className="font-headline">MomentumFlow</span>
+          </Link>
+          {navItems.map(item => (
+             <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                    "transition-colors hover:text-foreground",
+                    pathname === item.href ? "text-foreground" : "text-muted-foreground"
+                )}
+             >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              className="shrink-0 md:hidden"
+            >
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle navigation menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left">
+            <nav className="grid gap-6 text-lg font-medium">
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2 text-lg font-semibold"
+              >
+                <Logo className="size-6 text-primary" />
+                <span className="font-headline">MomentumFlow</span>
+              </Link>
+              {navItems.map(item => (
+                <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                        "hover:text-foreground",
+                        pathname === item.href ? "text-foreground" : "text-muted-foreground"
+                    )}
+                >
+                    {item.label}
+                </Link>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+        
+        <div className="flex w-full items-center justify-end gap-4 md:ml-auto md:gap-2 lg:gap-4">
+          <ThemeToggle />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary" size="icon" className="rounded-full">
+                <Avatar>
+                  {user.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || 'User'} />}
+                  <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
+                </Avatar>
+                <span className="sr-only">Toggle user menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem disabled>{user.email}</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
+      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+        {children}
+      </main>
+    </div>
   )
 }

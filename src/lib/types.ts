@@ -25,3 +25,11 @@ export interface WaterIntakeLog extends DocumentData {
     date: string;
     amount: number;
 }
+
+export interface Todo extends DocumentData {
+  id: string;
+  userId: string;
+  task: string;
+  completed: boolean;
+  createdAt: any;
+}

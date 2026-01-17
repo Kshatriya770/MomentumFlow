@@ -132,6 +132,37 @@
         "date",
         "amount"
       ]
+    },
+    "Todo": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Todo",
+      "type": "object",
+      "description": "Represents a to-do item for a user.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Todo)"
+        },
+        "task": {
+          "type": "string",
+          "description": "The content of the to-do item."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the to-do item is completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the to-do was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "task",
+        "completed",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -213,6 +244,26 @@
             {
               "name": "waterIntakeLogId",
               "description": "The unique identifier for the water intake log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/todos/{todoId}",
+        "definition": {
+          "entityName": "Todo",
+          "schema": {
+            "$ref": "#/backend/entities/Todo"
+          },
+          "description": "Stores to-do items for a specific user. Path-based ownership is enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "todoId",
+              "description": "The unique identifier for the to-do item."
             }
           ]
         }
