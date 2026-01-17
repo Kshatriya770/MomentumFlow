@@ -81,18 +81,10 @@ service cloud.firestore {
     }
 
     /**
-     * Validates that a new HabitLog has its 'habitId' field set to match its
-     * parent habit's ID from the path.
-     */
-    function hasValidHabitIdForCreate(habitId) {
-      return request.resource.data.habitId == habitId;
-    }
-
-    /**
      * Ensures the internal 'habitId' of a HabitLog cannot be changed.
      */
     function isHabitIdImmutable() {
-      return request.resource.data.habitId == resource.data.id;
+      return request.resource.data.habitId == resource.data.habitId;
     }
 
     /**
@@ -126,24 +118,25 @@ service cloud.firestore {
         allow create: if isOwner(userId) && hasValidOwnerIdForCreate(userId);
         allow update: if isExistingOwner(userId) && isOwnerIdImmutable();
         allow delete: if isExistingOwner(userId);
+      }
 
-        /**
-         * @description Controls access to the logs for a specific habit.
-         * @path /users/{userId}/habits/{habitId}/habitLogs/{habitLogId}
-         * @allow (create) An authenticated user logging a completion for one of their own habits. auth.uid must be '{userId}'.
-         * @allow (list) An authenticated user listing all logs for one of their habits.
-         * @deny (get) User 'A' trying to read a habit log belonging to User 'B'.
-         * @deny (update) User 'A' trying to change a habit log for User 'B'.
-         * @principle Inherits ownership from the parent path, ensuring only the user can log their own habits.
-         */
-        match /habitLogs/{habitLogId} {
+      /**
+       * @description Controls access to the logs for a user's habits.
+       * @path /users/{userId}/habitLogs/{habitLogId}
+       * @allow (create) An authenticated user logging a completion for one of their own habits. auth.uid must be '{userId}'.
+       * @allow (list) An authenticated user listing all logs for one of their habits.
+       * @deny (get) User 'A' trying to read a habit log belonging to User 'B'.
+       * @deny (update) User 'A' trying to change a habit log for User 'B'.
+       * @principle Enforces ownership via userId, as this is a user-level collection.
+       */
+      match /habitLogs/{habitLogId} {
           allow get: if isOwner(userId);
           allow list: if isOwner(userId);
-          allow create: if isOwner(userId) && hasValidHabitIdForCreate(habitId);
-          allow update: if isExistingOwner(userId) && isHabitIdImmutable();
+          allow create: if isOwner(userId) && hasValidOwnerIdForCreate(userId);
+          allow update: if isExistingOwner(userId) && isOwnerIdImmutable() && isHabitIdImmutable();
           allow delete: if isExistingOwner(userId);
-        }
       }
+
 
       /**
        * @description Controls access to a user's daily water intake logs.
