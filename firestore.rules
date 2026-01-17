@@ -1,0 +1,166 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where all data is
+ * siloed within a user-specific document tree. Users can only access and modify their own
+ * information, ensuring strong data privacy and isolation.
+ *
+ * Data Structure: All application data is organized hierarchically under the /users/{userId}
+ * path. This includes user profiles, habits, habit logs, and water intake logs. This structure
+ * naturally enforces ownership without requiring complex rules or cross-document reads.
+ *
+ * Key Security Decisions:
+ * - User data is strictly private. There are no public or shared collections.
+ * - Listing the top-level /users collection is explicitly disallowed to prevent user enumeration.
+ * - All write operations (create, update, delete) require user authentication and ownership verification.
+ * - The hierarchical structure is leveraged to create simple, fast, and secure path-based rules.
+ *
+ * Denormalization for Authorization: The data model is designed to avoid costly `get()` calls in rules.
+ * By nesting all user data (like habits and logs) under their specific user document path, ownership
+ * can be determined directly from the request path, leading to more performant and reliable security.
+ *
+ * Structural Segregation: Each user's data is completely segregated under their own unique path
+ * (`/users/{userId}`), creating a natural and secure multi-tenant architecture where one user's data
+ * is inaccessible to another.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent modifying or deleting non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the user document being created has its internal 'id'
+     * field set to match the document's ID in the path.
+     */
+    function hasValidUserDataForCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * Ensures the internal 'id' of a user document cannot be changed after creation.
+     */
+    function isUserIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates that a new subcollection document has its 'userId' field
+     * set correctly to match its parent user's ID from the path.
+     */
+    function hasValidOwnerIdForCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Ensures the internal 'userId' of a subcollection document cannot be changed.
+     */
+    function isOwnerIdImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * Validates that a new HabitLog has its 'habitId' field set to match its
+     * parent habit's ID from the path.
+     */
+    function hasValidHabitIdForCreate(habitId) {
+      return request.resource.data.habitId == habitId;
+    }
+
+    /**
+     * Ensures the internal 'habitId' of a HabitLog cannot be changed.
+     */
+    function isHabitIdImmutable() {
+      return request.resource.data.habitId == resource.data.id;
+    }
+
+    /**
+     * @description Controls access to a user's own profile document.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own user document for the first time.
+     * @allow (get) An authenticated user reading their own profile.
+     * @deny (list) Any user, authenticated or not, trying to list all user documents.
+     * @deny (update) An authenticated user trying to modify another user's profile.
+     * @principle Enforces self-creation and ownership for a user's root document and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && hasValidUserDataForCreate(userId);
+      allow update: if isExistingOwner(userId) && isUserIdImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Controls access to a user's habits.
+       * @path /users/{userId}/habits/{habitId}
+       * @allow (create) An authenticated user creating a new habit under their own profile. auth.uid must be '{userId}'.
+       * @allow (list) An authenticated user listing all of their own habits.
+       * @deny (get) User 'A' trying to read a habit belonging to User 'B'.
+       * @deny (create) User 'A' trying to create a habit under User 'B's profile.
+       * @principle Restricts access to a user's own private data tree using path-based ownership.
+       */
+      match /habits/{habitId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidOwnerIdForCreate(userId);
+        allow update: if isExistingOwner(userId) && isOwnerIdImmutable();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Controls access to the logs for a specific habit.
+         * @path /users/{userId}/habits/{habitId}/habitLogs/{habitLogId}
+         * @allow (create) An authenticated user logging a completion for one of their own habits. auth.uid must be '{userId}'.
+         * @allow (list) An authenticated user listing all logs for one of their habits.
+         * @deny (get) User 'A' trying to read a habit log belonging to User 'B'.
+         * @deny (update) User 'A' trying to change a habit log for User 'B'.
+         * @principle Inherits ownership from the parent path, ensuring only the user can log their own habits.
+         */
+        match /habitLogs/{habitLogId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && hasValidHabitIdForCreate(habitId);
+          allow update: if isExistingOwner(userId) && isHabitIdImmutable();
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Controls access to a user's daily water intake logs.
+       * @path /users/{userId}/waterIntakeLogs/{waterIntakeLogId}
+       * @allow (create) An authenticated user creating a new water log for themselves. auth.uid must be '{userId}'.
+       * @allow (list) An authenticated user listing their own water intake history.
+       * @deny (get) User 'A' trying to read a water log belonging to User 'B'.
+       * @deny (delete) User 'A' trying to delete a water log for User 'B'.
+       * @principle Restricts access to a user's own private data tree using path-based ownership.
+       */
+      match /waterIntakeLogs/{waterIntakeLogId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidOwnerIdForCreate(userId);
+        allow update: if isExistingOwner(userId) && isOwnerIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

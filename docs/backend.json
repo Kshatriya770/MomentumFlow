@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "username",
+        "createdAt"
+      ]
+    },
+    "Habit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Habit",
+      "type": "object",
+      "description": "Represents a habit tracked by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Habit entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Habit)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the habit."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the habit entails."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the habit was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "description",
+        "createdAt"
+      ]
+    },
+    "HabitLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HabitLog",
+      "type": "object",
+      "description": "Represents a log entry for a specific habit on a specific date.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the HabitLog entity."
+        },
+        "habitId": {
+          "type": "string",
+          "description": "Reference to Habit. (Relationship: Habit 1:N HabitLog)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the habit log entry.",
+          "format": "date-time"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Indicates if the habit was completed on the logged date."
+        }
+      },
+      "required": [
+        "id",
+        "habitId",
+        "date",
+        "completed"
+      ]
+    },
+    "WaterIntakeLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WaterIntakeLog",
+      "type": "object",
+      "description": "Represents a log entry for water intake on a specific date.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WaterIntakeLog entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N WaterIntakeLog)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the water intake log entry.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of water consumed (e.g., in ml or oz)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "amount"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Path-based ownership is enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/habits/{habitId}",
+        "definition": {
+          "entityName": "Habit",
+          "schema": {
+            "$ref": "#/backend/entities/Habit"
+          },
+          "description": "Stores habits associated with a specific user. Path-based ownership is enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "habitId",
+              "description": "The unique identifier for the habit."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/habits/{habitId}/habitLogs/{habitLogId}",
+        "definition": {
+          "entityName": "HabitLog",
+          "schema": {
+            "$ref": "#/backend/entities/HabitLog"
+          },
+          "description": "Stores log entries for habits. Path-based ownership is enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "habitId",
+              "description": "The unique identifier for the habit."
+            },
+            {
+              "name": "habitLogId",
+              "description": "The unique identifier for the habit log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/waterIntakeLogs/{waterIntakeLogId}",
+        "definition": {
+          "entityName": "WaterIntakeLog",
+          "schema": {
+            "$ref": "#/backend/entities/WaterIntakeLog"
+          },
+          "description": "Stores water intake log entries for a specific user. Path-based ownership is enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "waterIntakeLogId",
+              "description": "The unique identifier for the water intake log."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support user authentication, habit tracking, and water intake logging. It prioritizes authorization independence and follows structural segregation principles.  User data is stored under `/users/{userId}`.  Habits are stored as subcollections of users at `/users/{userId}/habits/{habitId}` to ensure easy ownership and security rule definition.  Habit logs are stored as subcollections of habits at `/users/{userId}/habits/{habitId}/habitLogs/{habitLogId}`, continuing the hierarchical ownership.  Water intake logs are stored as subcollections of users at `/users/{userId}/waterIntakeLogs/{waterIntakeLogId}`, also following path-based ownership. This eliminates the need for `get()` calls in security rules, ensuring atomic operations and improved debuggability. The structure supports QAPs as all data is directly tied to the user's path, making `list` operations secure and efficient."
+  }
+}
