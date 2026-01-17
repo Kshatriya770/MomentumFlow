@@ -2,6 +2,9 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
+  experimental: {
+    serverComponentsExternalPackages: ["@radix-ui/react-collapsible"],
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
