@@ -1,8 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/icons";
-import { CheckCircle, ListChecks, GlassWater } from "lucide-react";
+import { CheckCircle, ListChecks, GlassWater, Activity } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -51,7 +50,7 @@ export default function HomePage() {
                 Powerful features to help you build momentum.
               </p>
             </div>
-            <div className="grid gap-8 md:grid-cols-3">
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
               <div className="flex flex-col items-center text-center p-6 rounded-lg bg-card shadow-sm">
                 <CheckCircle className="size-12 text-primary mb-4" />
                 <h3 className="text-xl font-semibold mb-2">Habit Tracking</h3>
@@ -73,32 +72,16 @@ export default function HomePage() {
                   Stay hydrated and healthy with our simple water tracker.
                 </p>
               </div>
+              <div className="flex flex-col items-center text-center p-6 rounded-lg bg-card shadow-sm">
+                <Activity className="size-12 text-primary mb-4" />
+                <h3 className="text-xl font-semibold mb-2">Activity Tracking</h3>
+                <p className="text-muted-foreground">
+                  Visualize your consistency with a contribution graph. Stay motivated by seeing your progress.
+                </p>
+              </div>
             </div>
           </div>
         </section>
-
-        {/* Visuals Section */}
-        <section className="py-12 sm:py-20 lg:py-24">
-            <div className="container">
-                <div className="text-center mb-12">
-                    <h2 className="text-3xl font-bold tracking-tight">Visualize Your Progress</h2>
-                    <p className="mt-2 text-muted-foreground">
-                        A clean and beautiful interface to keep you motivated.
-                    </p>
-                </div>
-                <div className="overflow-hidden rounded-lg border bg-card shadow-lg">
-                    <Image
-                        src="https://picsum.photos/seed/dashboard-ui/1200/800"
-                        alt="MomentumFlow App Screenshot"
-                        width={1200}
-                        height={800}
-                        className="w-full"
-                        data-ai-hint="app dashboard"
-                    />
-                </div>
-            </div>
-        </section>
-
       </main>
       <footer className="py-6 md:px-8 md:py-0 bg-secondary">
         <div className="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
