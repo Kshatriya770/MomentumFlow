@@ -105,7 +105,7 @@ export default function MainLayout({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                    "flex items-center gap-2 transition-colors hover:text-foreground",
+                    "flex items-center gap-2 transition-colors hover:text-foreground whitespace-nowrap",
                     pathname === item.href ? "text-foreground font-semibold" : "text-muted-foreground"
                 )}
              >
