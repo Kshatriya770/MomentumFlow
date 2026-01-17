@@ -4,6 +4,9 @@ import { DailyHabits } from "@/components/dashboard/daily-habits";
 import { WaterTracker } from "@/components/dashboard/water-tracker";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TodoList } from "@/components/todos/todo-list";
+import { AddTodoForm } from "@/components/todos/add-todo-form";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function DashboardPage() {
   return (
@@ -22,6 +25,19 @@ export default function DashboardPage() {
           <Suspense fallback={<Skeleton className="h-72 w-full" />}>
             <WaterTracker />
           </Suspense>
+        </div>
+        <div className="md:col-span-2 lg:col-span-3">
+            <Card>
+                <CardHeader>
+                    <CardTitle>My Tasks</CardTitle>
+                    <AddTodoForm />
+                </CardHeader>
+                <CardContent>
+                    <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+                        <TodoList />
+                    </Suspense>
+                </CardContent>
+            </Card>
         </div>
       </div>
     </div>
