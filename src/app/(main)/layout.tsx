@@ -1,11 +1,11 @@
 "use client"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   BookOpen,
   LayoutDashboard,
   ListTodo,
-  BrainCircuit,
+  LogOut,
   PanelLeft
 } from "lucide-react"
 
@@ -25,12 +25,16 @@ import {
 } from "@/components/ui/sidebar"
 import { Logo } from "@/components/icons"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { useAuth, useUser, useFirestore, useMemoFirebase } from "@/firebase"
+import { useEffect } from "react"
+import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"
+import { signOut } from "firebase/auth"
+import { Skeleton } from "@/components/ui/skeleton"
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/habits", icon: BookOpen, label: "Habit Tracker" },
   { href: "/todos", icon: ListTodo, label: "To-Do List" },
-  { href: "/study-scheduler", icon: BrainCircuit, label: "Study AI" },
 ];
 
 export default function MainLayout({
@@ -38,7 +42,48 @@ export default function MainLayout({
 }: {
   children: React.ReactNode
 }) {
-  const pathname = usePathname()
+  const pathname = usePathname();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isUserLoading, router]);
+
+  useEffect(() => {
+    if (user && firestore) {
+      const userDocRef = doc(firestore, "users", user.uid);
+      getDoc(userDocRef).then(docSnap => {
+        if (!docSnap.exists()) {
+          setDoc(userDocRef, {
+            id: user.uid,
+            email: user.email,
+            createdAt: serverTimestamp(),
+          });
+        }
+      });
+    }
+  }, [user, firestore]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
+
+  if (isUserLoading || !user) {
+    return (
+       <div className="flex h-screen w-screen items-center justify-center">
+         <div className="flex flex-col items-center gap-4">
+          <Logo className="size-12 text-primary" />
+          <Skeleton className="h-4 w-48" />
+         </div>
+       </div>
+    );
+  }
 
   return (
     <SidebarProvider>
@@ -66,7 +111,13 @@ export default function MainLayout({
             ))}
           </SidebarMenu>
           <SidebarFooter>
-            <ThemeToggle />
+            <div className="flex flex-col gap-2 w-full">
+              <ThemeToggle />
+               <Button variant="outline" size="icon" onClick={handleLogout} className="w-full">
+                <LogOut/>
+                 <span className="sr-only">Log out</span>
+               </Button>
+            </div>
           </SidebarFooter>
         </SidebarContent>
       </Sidebar>

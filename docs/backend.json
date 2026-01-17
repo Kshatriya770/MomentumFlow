@@ -28,7 +28,6 @@
       "required": [
         "id",
         "email",
-        "username",
         "createdAt"
       ]
     },
@@ -38,10 +37,6 @@
       "type": "object",
       "description": "Represents a habit tracked by a user.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Habit entity."
-        },
         "userId": {
           "type": "string",
           "description": "Reference to User. (Relationship: User 1:N Habit)"
@@ -58,14 +53,27 @@
           "type": "string",
           "description": "Timestamp indicating when the habit was created.",
           "format": "date-time"
+        },
+        "goal": {
+          "type": "number",
+          "description": "The target for the habit."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit for the habit's goal (e.g., 'minutes', 'times')."
+        },
+        "icon": {
+          "type": "string",
+          "description": "The name of the lucide-react icon for the habit."
         }
       },
       "required": [
-        "id",
         "userId",
         "name",
-        "description",
-        "createdAt"
+        "createdAt",
+        "goal",
+        "unit",
+        "icon"
       ]
     },
     "HabitLog": {
@@ -74,29 +82,29 @@
       "type": "object",
       "description": "Represents a log entry for a specific habit on a specific date.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the HabitLog entity."
-        },
         "habitId": {
           "type": "string",
           "description": "Reference to Habit. (Relationship: Habit 1:N HabitLog)"
         },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User."
+        },
         "date": {
           "type": "string",
           "description": "Date of the habit log entry.",
-          "format": "date-time"
+          "format": "date"
         },
-        "completed": {
-          "type": "boolean",
-          "description": "Indicates if the habit was completed on the logged date."
+        "progress": {
+          "type": "number",
+          "description": "The progress made on the habit for the logged date."
         }
       },
       "required": [
-        "id",
         "habitId",
+        "userId",
         "date",
-        "completed"
+        "progress"
       ]
     },
     "WaterIntakeLog": {
@@ -105,10 +113,6 @@
       "type": "object",
       "description": "Represents a log entry for water intake on a specific date.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the WaterIntakeLog entity."
-        },
         "userId": {
           "type": "string",
           "description": "Reference to User. (Relationship: User 1:N WaterIntakeLog)"
@@ -116,7 +120,7 @@
         "date": {
           "type": "string",
           "description": "Date of the water intake log entry.",
-          "format": "date-time"
+          "format": "date"
         },
         "amount": {
           "type": "number",
@@ -124,7 +128,6 @@
         }
       },
       "required": [
-        "id",
         "userId",
         "date",
         "amount"
@@ -133,8 +136,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
@@ -176,7 +178,7 @@
         }
       },
       {
-        "path": "/users/{userId}/habits/{habitId}/habitLogs/{habitLogId}",
+        "path": "/users/{userId}/habitLogs/{habitLogId}",
         "definition": {
           "entityName": "HabitLog",
           "schema": {
@@ -187,10 +189,6 @@
             {
               "name": "userId",
               "description": "The unique identifier for the user."
-            },
-            {
-              "name": "habitId",
-              "description": "The unique identifier for the habit."
             },
             {
               "name": "habitLogId",
@@ -220,6 +218,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support user authentication, habit tracking, and water intake logging. It prioritizes authorization independence and follows structural segregation principles.  User data is stored under `/users/{userId}`.  Habits are stored as subcollections of users at `/users/{userId}/habits/{habitId}` to ensure easy ownership and security rule definition.  Habit logs are stored as subcollections of habits at `/users/{userId}/habits/{habitId}/habitLogs/{habitLogId}`, continuing the hierarchical ownership.  Water intake logs are stored as subcollections of users at `/users/{userId}/waterIntakeLogs/{waterIntakeLogId}`, also following path-based ownership. This eliminates the need for `get()` calls in security rules, ensuring atomic operations and improved debuggability. The structure supports QAPs as all data is directly tied to the user's path, making `list` operations secure and efficient."
+    "reasoning": "The Firestore data structure is designed to support user authentication, habit tracking, and water intake logging. It prioritizes authorization independence and follows structural segregation principles.  User data is stored under `/users/{userId}`.  Habits are stored as subcollections of users at `/users/{userId}/habits/{habitId}` to ensure easy ownership and security rule definition.  Habit logs are stored as subcollections of habits at `/users/{userId}/habitLogs/{habitLogId}`, continuing the hierarchical ownership.  Water intake logs are stored as subcollections of users at `/users/{userId}/waterIntakeLogs/{waterIntakeLogId}`, also following path-based ownership. This eliminates the need for `get()` calls in security rules, ensuring atomic operations and improved debuggability. The structure supports QAPs as all data is directly tied to the user's path, making `list` operations secure and efficient."
   }
 }

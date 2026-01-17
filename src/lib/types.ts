@@ -1,16 +1,27 @@
-export type Habit = {
+import { DocumentData } from 'firebase/firestore';
+
+export interface Habit extends DocumentData {
   id: string;
   name: string;
+  description?: string;
   goal: number;
-  current: number;
   unit: string;
-  icon: React.ComponentType<{ className?: string }>;
-};
+  icon: string;
+  userId: string;
+  createdAt: any;
+}
 
-export type Todo = {
-  id: string;
-  task: string;
-  completed: boolean;
-  priority: 'low' | 'medium' | 'high';
-  dueDate: Date;
-};
+export interface HabitLog extends DocumentData {
+    id: string;
+    habitId: string;
+    userId: string;
+    date: string;
+    progress: number;
+}
+
+export interface WaterIntakeLog extends DocumentData {
+    id: string;
+    userId: string;
+    date: string;
+    amount: number;
+}
