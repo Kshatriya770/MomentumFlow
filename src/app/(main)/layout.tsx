@@ -25,6 +25,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
@@ -88,14 +89,14 @@ export default function MainLayout({
 
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-50">
+      <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-50 shadow-sm">
         <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
           <Link
             href="/dashboard"
             className="flex items-center gap-2 text-lg font-semibold md:text-base"
           >
             <Logo className="size-6 text-primary" />
-            <span className="font-headline">MomentumFlow</span>
+            <span className="font-bold text-lg">MomentumFlow</span>
           </Link>
           {navItems.map(item => (
              <Link
@@ -129,7 +130,7 @@ export default function MainLayout({
                 className="flex items-center gap-2 text-lg font-semibold"
               >
                 <Logo className="size-6 text-primary" />
-                <span className="font-headline">MomentumFlow</span>
+                <span className="font-bold text-lg">MomentumFlow</span>
               </Link>
               {navItems.map(item => (
                 <Link
@@ -151,8 +152,8 @@ export default function MainLayout({
           <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="rounded-full">
-                <Avatar>
+              <Button variant="ghost" size="icon" className="rounded-full">
+                <Avatar className="h-8 w-8">
                   {user.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || 'User'} />}
                   <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
                 </Avatar>
@@ -160,7 +161,9 @@ export default function MainLayout({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem disabled>{user.email}</DropdownMenuItem>
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem disabled className="text-xs text-muted-foreground">{user.email}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />

@@ -65,13 +65,13 @@ export function DailyHabits() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Today's Habits</CardTitle>
+        <CardTitle>Track Your Day</CardTitle>
         <CardDescription>Your progress for {format(new Date(), "MMMM d, yyyy")}.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="space-y-4">
         {habits.slice(0, 5).map((habit) => {
           const log = habitLogs?.find((l) => l.habitId === habit.id);
-          return <HabitItem key={habit.id} habit={habit} log={log} />;
+          return <HabitItem key={habit.id} habit={habit} log={log} variant="compact" />;
         })}
       </CardContent>
     </Card>

@@ -6,13 +6,14 @@ import { Habit, HabitLog } from "@/lib/types";
 import { HabitItem } from "@/components/habits/habit-item";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "../ui/card";
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
 import { Trash } from "lucide-react";
 import { Button } from "../ui/button";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Progress } from "../ui/progress";
 
 type LucideIconName = keyof typeof LucideIcons;
 
@@ -68,29 +69,33 @@ export function HabitList() {
             {habits.map((habit) => {
                 const log = habitLogs?.find((l) => l.habitId === habit.id);
                 const Icon = LucideIcons[habit.icon as LucideIconName] || LucideIcons.Smile;
+                const progress = log ? (log.progress / habit.goal) * 100 : 0;
                 const isCompleted = log ? log.progress >= habit.goal : false;
                 return (
                     <Card 
                         key={habit.id} 
-                        className={cn("transition-colors", isCompleted ? "bg-green-100 dark:bg-green-900/30" : "bg-card")}
+                        className={cn("transition-all", isCompleted ? "bg-primary/10" : "bg-card")}
                     >
                         <CardHeader>
                             <div className="flex justify-between items-start">
                                 <div className="flex items-center gap-4">
                                     <Icon className="size-8 text-primary shrink-0" />
                                     <div className="space-y-1">
-                                        <CardTitle>{habit.name}</CardTitle>
+                                        <CardTitle className="text-lg">{habit.name}</CardTitle>
                                         <CardDescription>{habit.description || 'Practice daily'}</CardDescription>
                                     </div>
                                 </div>
                                 <Button variant="ghost" size="icon" onClick={() => handleDelete(habit.id)}>
-                                    <Trash className="size-4 text-destructive" />
+                                    <Trash className="size-4 text-destructive/70 hover:text-destructive" />
                                 </Button>
                             </div>
                         </CardHeader>
                         <CardContent>
                              <HabitItem habit={habit} log={log} />
                         </CardContent>
+                        <CardFooter>
+                            <Progress value={progress} className="h-2" />
+                        </CardFooter>
                     </Card>
                 )
             })}

@@ -29,7 +29,7 @@ export function TodoItem({ todo }: TodoItemProps) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-lg p-3 hover:bg-accent/50 transition-colors">
+    <div className="flex items-center gap-3 rounded-lg p-3 hover:bg-accent transition-colors">
         <Checkbox
             id={todo.id}
             checked={todo.completed}
@@ -38,14 +38,14 @@ export function TodoItem({ todo }: TodoItemProps) {
         <label
             htmlFor={todo.id}
             className={cn(
-                "flex-1 text-sm font-medium leading-none cursor-pointer",
+                "flex-1 text-sm font-medium leading-none cursor-pointer transition-colors",
                 todo.completed ? "line-through text-muted-foreground" : "text-card-foreground"
             )}
         >
             {todo.task}
         </label>
         <Button variant="ghost" size="icon" onClick={handleDelete}>
-            <Trash className="size-4 text-destructive" />
+            <Trash className="size-4 text-destructive/70 hover:text-destructive" />
             <span className="sr-only">Delete task</span>
         </Button>
     </div>

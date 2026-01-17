@@ -8,12 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function HabitsPage() {
   return (
     <div className="grid gap-8">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center">
         <PageHeader
           title="Habit Tracker"
           description="Manage your habits and track your progress over time."
         />
-        <AddHabitDialog />
+        <div className="ml-auto">
+          <AddHabitDialog />
+        </div>
       </div>
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <HabitList />

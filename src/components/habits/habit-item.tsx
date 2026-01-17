@@ -9,17 +9,22 @@ import { Minus, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { cn } from "@/lib/utils";
+import * as LucideIcons from "lucide-react";
+
+type LucideIconName = keyof typeof LucideIcons;
 
 interface HabitItemProps {
   habit: Habit;
   log?: HabitLog;
   className?: string;
+  variant?: 'default' | 'compact';
 }
 
-export function HabitItem({ habit, log, className }: HabitItemProps) {
+export function HabitItem({ habit, log, className, variant = 'default' }: HabitItemProps) {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const today = format(new Date(), "yyyy-MM-dd");
+  const Icon = LucideIcons[habit.icon as LucideIconName] || LucideIcons.Smile;
 
   const progress = log ? (log.progress / habit.goal) * 100 : 0;
   const isCompleted = log ? log.progress >= habit.goal : false;
@@ -43,13 +48,15 @@ export function HabitItem({ habit, log, className }: HabitItemProps) {
     setDocumentNonBlocking(logRef, logData, { merge: true });
   };
 
-  return (
-    <div className={cn("flex items-center gap-4", className)}>
-        <div className="flex-1 space-y-2">
-            <p className="text-sm font-medium text-right text-muted-foreground">
-                {log?.progress || 0} / {habit.goal} {habit.unit}
-            </p>
-            <Progress value={progress} />
+  if (variant === 'compact') {
+    return (
+      <div className={cn("flex items-center gap-4 p-3 rounded-lg hover:bg-accent/50 transition-colors", className)}>
+        <Icon className="size-6 text-primary shrink-0" />
+        <div className="flex-1 space-y-1">
+          <p className="font-medium">{habit.name}</p>
+          <p className="text-sm text-muted-foreground">
+            {log?.progress || 0} / {habit.goal} {habit.unit}
+          </p>
         </div>
         <div className="flex items-center gap-1">
             <Button variant="outline" size="icon" onClick={() => handleProgressChange(-1)} disabled={!log || log.progress <= 0}>
@@ -59,6 +66,26 @@ export function HabitItem({ habit, log, className }: HabitItemProps) {
                 <Plus className="size-4" />
             </Button>
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-3", className)}>
+        <div className="flex justify-between items-center">
+            <p className="text-sm font-medium text-muted-foreground">
+                {log?.progress || 0} / {habit.goal} {habit.unit}
+            </p>
+            <div className="flex items-center gap-1">
+                <Button variant="outline" size="icon" onClick={() => handleProgressChange(-1)} disabled={!log || log.progress <= 0}>
+                    <Minus className="size-4" />
+                </Button>
+                <Button variant="outline" size="icon" onClick={() => handleProgressChange(1)} disabled={isCompleted}>
+                    <Plus className="size-4" />
+                </Button>
+            </div>
+        </div>
+        <Progress value={progress} />
     </div>
   );
 }

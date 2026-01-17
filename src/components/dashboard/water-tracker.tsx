@@ -3,17 +3,18 @@
 import { useState, useEffect } from 'react';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, setDoc, getDoc } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { WaterIntakeLog } from "@/lib/types";
 import { format } from "date-fns";
 import { Minus, Plus, GlassWater } from "lucide-react";
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Skeleton } from '../ui/skeleton';
+import { cn } from '@/lib/utils';
 
-const WATER_GOAL = 2000; // in ml
-const INCREMENT = 250; // in ml
+const WATER_GOAL_ML = 2000; // in ml
+const INCREMENT_ML = 250; // in ml
+const GLASS_COUNT = WATER_GOAL_ML / INCREMENT_ML;
 
 export function WaterTracker() {
   const { user } = useUser();
@@ -29,7 +30,7 @@ export function WaterTracker() {
   const { data: waterLog, isLoading } = useDoc<WaterIntakeLog>(waterLogRef);
 
   const currentAmount = waterLog?.amount || 0;
-  const progress = (currentAmount / WATER_GOAL) * 100;
+  const glassesFilled = Math.floor(currentAmount / INCREMENT_ML);
 
   const handleWaterChange = (increment: number) => {
     if (!user || !firestore || !waterLogRef) return;
@@ -64,40 +65,60 @@ export function WaterTracker() {
                 <Skeleton className="h-4 w-3/4" />
             </CardHeader>
             <CardContent className="flex flex-col items-center gap-4">
-                <Skeleton className="h-16 w-16" />
+                <Skeleton className="h-16 w-full" />
                 <Skeleton className="h-6 w-24" />
-                <Skeleton className="h-4 w-full" />
+            </CardContent>
+            <CardFooter>
                  <div className="flex w-full items-center gap-2">
                     <Skeleton className="h-10 w-10" />
                     <Skeleton className="h-10 flex-1" />
                 </div>
-            </CardContent>
+            </CardFooter>
         </Card>
     )
   }
 
   return (
-    <Card>
+    <Card className="flex flex-col h-full">
       <CardHeader>
         <CardTitle>Water Intake</CardTitle>
-        <CardDescription>Goal: {WATER_GOAL / 1000}L</CardDescription>
+        <CardDescription>Goal: {WATER_GOAL_ML / 1000}L ({GLASS_COUNT} glasses)</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col items-center gap-4">
-        <GlassWater className="size-16 text-blue-500" />
-        <div className="text-center">
-            <p className="text-2xl font-bold">{currentAmount} ml</p>
-            <p className="text-sm text-muted-foreground">of {WATER_GOAL} ml</p>
+      <CardContent className="flex-1 flex flex-col justify-center items-center gap-4">
+        <div className="grid grid-cols-4 gap-4">
+          {Array.from({ length: GLASS_COUNT }).map((_, i) => (
+            <GlassWater 
+              key={i} 
+              className={cn(
+                "size-10 transition-colors", 
+                i < glassesFilled ? "text-blue-500 fill-blue-300" : "text-muted-foreground/30"
+              )} 
+            />
+          ))}
         </div>
-        <Progress value={progress} className="w-full" />
-        <div className="flex w-full items-center gap-2">
-          <Button variant="outline" size="icon" onClick={() => handleWaterChange(-INCREMENT)} disabled={currentAmount <= 0}>
-            <Minus />
-          </Button>
-          <Button className="flex-1" onClick={() => handleWaterChange(INCREMENT)}>
-            <Plus className="mr-2" /> Add {INCREMENT}ml
-          </Button>
+        <div className="text-center">
+            <p className="text-3xl font-bold">{currentAmount} ml</p>
         </div>
       </CardContent>
+      <CardFooter>
+        <div className="flex w-full items-center gap-2">
+          <Button 
+            variant="outline" 
+            size="icon" 
+            onClick={() => handleWaterChange(-INCREMENT_ML)} 
+            disabled={currentAmount <= 0}
+          >
+            <Minus />
+          </Button>
+          <Button 
+            className="flex-1" 
+            onClick={() => handleWaterChange(INCREMENT_ML)}
+            disabled={currentAmount >= WATER_GOAL_ML}
+          >
+            <Plus className="mr-2" /> Add a glass
+          </Button>
+        </div>
+      </CardFooter>
     </Card>
   );
 }
