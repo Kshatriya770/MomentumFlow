@@ -69,7 +69,7 @@ export function ContributionGraph() {
     return 'bg-primary/80';
   };
   
-  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   return (
     <Card>
@@ -96,37 +96,39 @@ export function ContributionGraph() {
         {isLoading ? (
           <Skeleton className="h-32 w-full" />
         ) : (
-          <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-7">
-              {weekDays.map(day => (
-                <div key={day} className="text-xs text-center font-medium text-muted-foreground">{day}</div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {placeholders.map((_, index) => (
-                <div key={`placeholder-${index}`} />
-              ))}
-              {daysInMonth.map(day => {
-                const dateString = format(day, 'yyyy-MM-dd');
-                const count = contributionData.get(dateString) || 0;
-                return (
-                  <TooltipProvider key={dateString} delayDuration={100}>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <div className={cn('w-full aspect-square rounded-sm', getIntensityColor(count))} />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-sm">
-                          {count > 0 
-                            ? `${count} ${count === 1 ? 'contribution' : 'contributions'}` 
-                            : 'No contributions'}{' '}
-                          on {format(day, 'PPP')}
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                );
-              })}
+          <div className="flex justify-center">
+            <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-7 gap-1">
+                    {weekDays.map((day, i) => (
+                        <div key={`${day}-${i}`} className="w-5 h-5 text-xs flex items-center justify-center font-medium text-muted-foreground">{day}</div>
+                    ))}
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                {placeholders.map((_, index) => (
+                    <div key={`placeholder-${index}`} className="w-5 h-5" />
+                ))}
+                {daysInMonth.map(day => {
+                    const dateString = format(day, 'yyyy-MM-dd');
+                    const count = contributionData.get(dateString) || 0;
+                    return (
+                    <TooltipProvider key={dateString} delayDuration={100}>
+                        <Tooltip>
+                        <TooltipTrigger>
+                            <div className={cn('w-5 h-5 rounded-sm', getIntensityColor(count))} />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p className="text-sm">
+                            {count > 0 
+                                ? `${count} ${count === 1 ? 'contribution' : 'contributions'}` 
+                                : 'No contributions'}{' '}
+                            on {format(day, 'PPP')}
+                            </p>
+                        </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                    );
+                })}
+                </div>
             </div>
           </div>
         )}
