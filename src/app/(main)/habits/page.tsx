@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HabitsPage() {
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-8 max-w-4xl mx-auto w-full">
       <div className="flex items-center">
         <PageHeader
           title="Habit Tracker"

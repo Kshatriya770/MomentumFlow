@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function DashboardPage() {
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-8 max-w-6xl mx-auto w-full">
       <PageHeader
         title="Dashboard"
         description="Here's your overview for today. Stay focused and keep up the momentum!"
