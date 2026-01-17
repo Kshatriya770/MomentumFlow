@@ -92,7 +92,7 @@ export default function MainLayout({
       <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-50 shadow-sm">
         <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
           <Link
-            href="/dashboard"
+            href="/"
             className="flex items-center gap-2 text-lg font-semibold md:text-base"
           >
             <Logo className="size-6 text-primary" />
@@ -129,7 +129,7 @@ export default function MainLayout({
           <SheetContent side="left">
             <nav className="grid gap-6 text-lg font-medium">
               <Link
-                href="/dashboard"
+                href="/"
                 className="flex items-center gap-2 text-lg font-semibold"
               >
                 <Logo className="size-6 text-primary" />
